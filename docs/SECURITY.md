@@ -31,3 +31,14 @@ The delivery workflow accepts only a successful main-push CI from this same repo
 - No root AWS access keys. Use SSO, a dedicated AWS sandbox, budget alerts and manual account verification if choosing to explore real AWS; see [AWS_RUNBOOK.md](AWS_RUNBOOK.md).
 - Security limitations from the historical [November 24 audit](SECURITY_AUDIT_2026-11-24.md) remain tracked; that review also includes a **different** CI/CD project, which is intentionally not modified here.
 - An all-green pipeline means the **specified checks passed**, not that the system is immune to attacks.
+
+## Final review additions
+
+The committed-source archive rejects conventional private SSH key names,
+credential files, tokens and PKCS#12 files in addition to state and `.tfvars`.
+Git ignore rules are prevention aids, not a substitute for history scanning.
+The Linux VM accepts an absolute or home-relative local base-image path and
+a single public-key line, serialized as a YAML-safe JSON string. This is
+input validation, not independent authentication of the guest base image.
+The emulator integration scans the pinned Floci image under the same
+vulnerability policy before boot. No real AWS resources are created by CI.

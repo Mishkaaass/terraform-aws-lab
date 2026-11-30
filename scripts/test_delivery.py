@@ -16,7 +16,9 @@ class DeliveryContract(unittest.TestCase):
             self.assertTrue(PACKAGE.allowed(name), name)
         for name in ("terraform.tfstate", "x/terraform.tfstate.backup", "a.tfplan",
                      ".terraform/providers/a", ".git/config", "environments/aws/local.tfvars",
-                     ".env", ".env.local", "private.pem", "reports/output.txt"):
+                     ".env", ".env.local", "private.pem", "reports/output.txt",
+                     "keys/id_ed25519", "auth.token", "client.p12", "client.pfx",
+                     "aws/credentials"):
             self.assertFalse(PACKAGE.allowed(name), name)
 
     def test_delivery_is_bound_to_verified_main(self):
@@ -33,6 +35,19 @@ class DeliveryContract(unittest.TestCase):
         self.assertNotIn("id-token: write", flow)
         self.assertNotIn("terraform apply", flow)
         self.assertNotIn("aws-apply", flow)
+
+    def test_emulator_scanned_before_boot_and_local_vm_inputs_bounded(self):
+        flow = (ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertLess(flow.index("Scan exact pinned Floci runtime"),
+                        flow.index("Boot free local AWS API emulator"))
+        self.assertIn("sh scripts/scan-image.sh", flow)
+        template = (ROOT / "environments/libvirt/cloud-init.yaml.tftpl").read_text()
+        variables = (ROOT / "environments/libvirt/variables.tf").read_text()
+        self.assertIn("$"+"{jsonencode(ssh_public_key)}", template)
+        self.assertIn('startswith(var.base_image_path, "/")', variables)
+        self.assertIn('startswith(var.base_image_path, "~/")', variables)
+        self.assertIn('!strcontains(trimspace(var.ssh_public_key), "\\n")', variables)
+        self.assertIn('!strcontains(trimspace(var.ssh_public_key), "\\r")', variables)
 
     def test_smoke_does_not_connect_to_external_network_or_host(self):
         smoke = (ROOT / "scripts/smoke-studio-image.sh").read_text()

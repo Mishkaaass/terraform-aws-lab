@@ -109,3 +109,13 @@ the real VM boot, SSH and HTTP checks above must be performed on a KVM host.
 ## What CI proves vs what only your laptop proves
 
 CI runs `terraform fmt` and `terraform validate` without needing `/dev/kvm`. Your laptop then proves real OS boot, DHCP, SSH and systemd via runtime commands. This separation is deliberate.
+
+### Input and supply-chain limits
+
+The VM root accepts a local absolute or `~/` base-image path only and a
+single public-key line. The key is quoted by the template, not interpreted
+as cloud-init YAML. The libvirt provider version is exact-pinned; the two
+AWS roots have committed checksum lockfiles, but the libvirt root currently
+does not have a committed multi-platform provider lockfile. Do not mistake
+the HTTPS image checksum for signature verification. CI validates the VM
+configuration without creating a real guest.

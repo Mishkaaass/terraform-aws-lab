@@ -14,11 +14,13 @@ ROOT = Path(__file__).resolve().parents[1]
 def allowed(name):
     parts = Path(name).parts
     lower = name.lower()
+    private_names = {"id_rsa", "id_ed25519", "id_ecdsa", "id_dsa", "credentials"}
     return (
         not any(part in {".git", ".terraform", ".venv", "__pycache__", "reports", "artifacts"}
                 for part in parts)
         and not any(marker in lower for marker in (".tfstate", ".tfplan", ".pem", ".key"))
-        and not lower.endswith((".tfvars", ".tfvars.json", ".env"))
+        and not lower.endswith((".tfvars", ".tfvars.json", ".env", ".token", ".p12", ".pfx"))
+        and not any(part.lower() in private_names for part in parts)
         and not any(part.startswith(".env.") for part in parts)
     )
 

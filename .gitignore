@@ -5,8 +5,7 @@
 **/*.tfplan
 **/crash.log
 **/crash.*.log
-**/terraform.tfvars
-**/*.auto.tfvars
+**/*.tfvars
 **/*.tfvars.json
 **/override.tf
 **/override.tf.json
@@ -28,3 +27,15 @@ reports/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+# Private keys, exported credentials, and generated reports
+*.pem
+*.key
+*.token
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
+artifacts/
+*.log
