@@ -11,7 +11,7 @@ users:
     lock_passwd: true
     sudo: ["ALL=(ALL) NOPASSWD:ALL"]
     ssh_authorized_keys:
-      - ${ssh_public_key}
+      - ${jsonencode(ssh_public_key)}
 write_files:
   - path: /usr/local/bin/lab-health.py
     owner: root:root

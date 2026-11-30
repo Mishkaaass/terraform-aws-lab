@@ -12,3 +12,15 @@ updates:
     directory: /environments/aws
     schedule:
       interval: weekly
+  - package-ecosystem: terraform
+    directory: /environments/libvirt
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /docker
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly

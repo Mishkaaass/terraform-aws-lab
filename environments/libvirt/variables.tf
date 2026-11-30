@@ -35,6 +35,11 @@ variable "base_image_path" {
   description = "Locally verified Ubuntu 24.04 cloud image. Never fetched by Terraform from an arbitrary URL."
   type        = string
   default     = "~/.cache/terraform-aws-lab/images/noble-server-cloudimg-amd64.img"
+
+  validation {
+    condition     = startswith(var.base_image_path, "/") || startswith(var.base_image_path, "~/")
+    error_message = "Use an absolute local image path or ~/path, not a remote URL."
+  }
 }
 
 variable "ssh_public_key" {
@@ -43,7 +48,11 @@ variable "ssh_public_key" {
   sensitive   = false
 
   validation {
-    condition     = can(regex("^(ssh-ed25519|ssh-rsa|ecdsa-sha2-[^ ]+) [A-Za-z0-9+/=]+", trimspace(var.ssh_public_key)))
+    condition = (
+      !strcontains(trimspace(var.ssh_public_key), "\n") &&
+      !strcontains(trimspace(var.ssh_public_key), "\r") &&
+      can(regex("^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)) [A-Za-z0-9+/=]+( [^\\r\\n]*)?$", trimspace(var.ssh_public_key)))
+    )
     error_message = "Provide the contents of an SSH PUBLIC key (.pub file)."
   }
 }
