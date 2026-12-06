@@ -77,11 +77,23 @@ jobs:
           docker compose --profile studio config --quiet
           grep -qxF '*' .dockerignore
           test -z "${AWS_ACCESS_KEY_ID:-}"
-      - name: Build and run pinned browser-only Docker Studio
+      - name: Set up pinned Trivy
+        run: bash scripts/setup-trivy.sh
+      - name: Build and scan exact Studio before startup
         shell: bash
         run: |
           set -Eeuo pipefail
-          docker compose --profile studio up --build -d studio
+          docker compose --profile studio build studio
+          image="$(docker compose --profile studio config --images | grep -- '-studio$')"
+          test -n "$image"
+          exact="$(docker image inspect "$image" --format '{{.Id}}')"
+          sh scripts/scan-image.sh "$exact"
+          bash scripts/smoke-studio-image.sh "$exact"
+      - name: Run pinned browser-only Docker Studio
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          docker compose --profile studio up --no-build --pull never -d studio
           for n in $(seq 1 25); do
             if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:8765/ > /dev/null; then break; fi
             sleep 1
@@ -92,18 +104,6 @@ jobs:
           test "$(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/terraform.tfstate)" = 404
           test -z "$(docker compose --profile studio ps -q floci)"
           echo '[PASS] Docker Studio started without Floci and sensitive paths are blocked.'
-      - name: Set up pinned Trivy
-        run: bash scripts/setup-trivy.sh
-      - name: Gate the exact locally built Studio image
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          cid="$(docker compose --profile studio ps -q studio)"
-          test -n "$cid"
-          image="$(docker inspect "$cid" --format '{{.Image}}')"
-          test -n "$image"
-          sh scripts/scan-image.sh "$image"
-          bash scripts/smoke-studio-image.sh "$image"
       - name: Clean up disposable Studio
         if: ${{ always() }}
         run: docker compose --profile studio down --remove-orphans
