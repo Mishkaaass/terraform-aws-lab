@@ -196,6 +196,6 @@ docs/                  Detailed architecture, VM guide and AWS safety runbook
 
 Real AWS deployment is **not part of this quick start**. It requires a separate sandbox account, account-ID verification, cost controls and deliberate approval; read [AWS_RUNBOOK.md](docs/AWS_RUNBOOK.md) first. No CI job deploys to real AWS.
 
-For deeper explanations, see [RUN REQUIREMENTS](docs/REQUIREMENTS.md), the [Studio guide](engineering-lab/README.md), [architecture decisions](docs/ARCHITECTURE.md), [optional Ubuntu VM](docs/LOCAL_VM.md) and [security model](docs/SECURITY.md).
+For deeper explanations, see [RUN REQUIREMENTS](docs/REQUIREMENTS.md), the [Studio guide](engineering-lab/README.md), [architecture decisions](docs/ARCHITECTURE.md), [optional Ubuntu VM](docs/LOCAL_VM.md) and [security model](docs/SECURITY.md) and [security policy](SECURITY.md).
 
 **Review criterion:** Can a new engineer explain why the private subnet has no internet path, distinguish IAM from connectivity, run the mock tests, verify emulated resources, and diagnose drift **without ever touching production AWS**?
