@@ -9,7 +9,7 @@ This is an educational IaC and local AWS API lab, **not** a production-certified
 | Default instance network | No SG ingress, VPC-only TCP 443 egress, private EC2 (disabled), IMDSv2 and encrypted EBS | Real AWS dataplane, OS security, runtime SSM reachability |
 | Local integration verifier | Verifies actual Floci VPC, 2-AZ subnet placement, route associations, IGW, SG, IAM attached policy | Actual AWS implementation of IAM/routing; availability |
 | No privileged Docker socket | Compose does not mount host Docker daemon; emulator only binds loopback | Complete safety of the Docker daemon or third-party images |
-| Pinned supply chain | Terraform provider lockfiles, SHA-pinned Actions and Floci `2.5.0` OCI image index digest | Absence of image vulnerabilities or image-signature verification |
+| Pinned supply chain | Terraform provider lockfiles, SHA-pinned Actions and Floci `2.7.0` OCI image index digest | Absence of image vulnerabilities or image-signature verification |
 | Browser Studio / venv / Docker | Host venv server binds loopback; optional Docker UI binds within the container but maps only 127.0.0.1 on the host, copies five allowlisted assets, runs read-only/non-root without socket mount; CSP and Host/Origin checks | Browser-OS compromise, Docker daemon privileges, or modified local Compose config |
 | CI checks | Terraform configuration tests, real emulated API apply/verify/drift/destroy, Trivy and Gitleaks | Formal security assurance or real-world cloud behavior |
 
