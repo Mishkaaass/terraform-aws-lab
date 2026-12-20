@@ -24,7 +24,18 @@ Explore the architecture in the browser, experiment with design decisions, and v
 
 The optional real Linux VM lab uses KVM/libvirt on a suitable Linux host, not native Windows/macOS virtualization. Linux CI verifies the reference runtime; Windows/macOS and every CPU combination have not been independently runtime-certified.
 
-## Linux — native Ubuntu / Debian
+Choose your operating system and expand its instructions.
+
+| Linux | macOS | Windows |
+| :---: | :---: | :---: |
+| [🐧 **Linux →**](#linux) | [🍎 **macOS →**](#macos) | [🪟 **Windows →**](#windows) |
+
+<a id="linux--native-ubuntu--debian"></a>
+
+### Linux
+
+<details>
+<summary><strong>🐧 Ubuntu / Debian — local Studio and Terraform lab (recommended)</strong></summary>
 
 [Linux prerequisites and installation guide](docs/linux.md).
 
@@ -48,7 +59,37 @@ make studio-docker      # same UI, isolated image; no .venv required
 
 Both serve on **127.0.0.1:8765**; run only one at a time. The Docker image contains only public UI assets, with no repository state or credentials. It does **not** run Terraform or Floci automatically. For a beginner-friendly comparison and OS-specific prerequisites, see **[RUN REQUIREMENTS](docs/REQUIREMENTS.md)**.
 
-## Windows — Ubuntu WSL 2 + Docker Desktop
+</details>
+
+<a id="macos--native-studio-intel--apple-silicon"></a>
+
+### macOS
+
+<details>
+<summary><strong>🍎 Intel / Apple Silicon — native Studio or Linux VM</strong></summary>
+
+Install [Python 3.11+](https://www.python.org/downloads/) and Git / Make (Apple Command Line Tools). If Homebrew is already installed, `brew install python` is an alternative. In macOS Terminal:
+
+```bash
+git clone https://github.com/Mishkaaass/terraform-aws-lab.git
+cd terraform-aws-lab
+make requirements
+make setup
+make studio
+```
+
+Open **http://127.0.0.1:8765/**. No AWS account or Docker is needed for the Python Studio. If you prefer Docker Desktop, stop the Python server and run `make studio-docker` instead.
+
+For the optional native Terraform/Floci lab, use the pinned compatible Terraform version, AWS CLI v2, GNU Bash/coreutils and a local Docker Desktop engine as described in the [macOS runbook](docs/macos.md). Start with mock tests and a reviewed plan; use a dedicated Ubuntu VM/host if the toolchain or provider is not compatible. Do not bypass provider checksums or account guards. The separate KVM guest exercise is Linux-only.
+
+</details>
+
+<a id="windows--ubuntu-wsl-2--docker-desktop"></a>
+
+### Windows
+
+<details>
+<summary><strong>🪟 Windows 10 / 11 — Ubuntu WSL 2 or Docker Desktop</strong></summary>
 
 Install [Ubuntu WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install) and open Ubuntu once to create your non-root Linux user. In PowerShell, check `wsl -l -v` shows version 2 for Ubuntu. In the **Ubuntu terminal** (not PowerShell), install Python 3.11+ with venv, Git and Make, then run:
 
@@ -74,21 +115,7 @@ Open the same URL. This starts only the Studio, not the emulator. Stop with Ctrl
 
 [Windows setup, CLI prerequisites and troubleshooting](docs/windows.md).
 
-## macOS — native Studio (Intel / Apple silicon)
-
-Install [Python 3.11+](https://www.python.org/downloads/) and Git / Make (Apple Command Line Tools). If Homebrew is already installed, `brew install python` is an alternative. In macOS Terminal:
-
-```bash
-git clone https://github.com/Mishkaaass/terraform-aws-lab.git
-cd terraform-aws-lab
-make requirements
-make setup
-make studio
-```
-
-Open **http://127.0.0.1:8765/**. No AWS account or Docker is needed for the Python Studio. If you prefer Docker Desktop, stop the Python server and run `make studio-docker` instead.
-
-For the optional native Terraform/Floci lab, use the pinned compatible Terraform version, AWS CLI v2, GNU Bash/coreutils and a local Docker Desktop engine as described in the [macOS runbook](docs/macos.md). Start with mock tests and a reviewed plan; use a dedicated Ubuntu VM/host if the toolchain or provider is not compatible. Do not bypass provider checksums or account guards. The separate KVM guest exercise is Linux-only.
+</details>
 
 ## Explore the Studio
 
