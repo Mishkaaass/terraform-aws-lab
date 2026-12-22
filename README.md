@@ -10,6 +10,19 @@ Explore the architecture in the browser, experiment with design decisions, and v
 
 [![CI](https://github.com/Mishkaaass/terraform-aws-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Mishkaaass/terraform-aws-lab/actions/workflows/ci.yml) [![CD](https://github.com/Mishkaaass/terraform-aws-lab/actions/workflows/cd.yml/badge.svg)](https://github.com/Mishkaaass/terraform-aws-lab/actions/workflows/cd.yml) [![AWS deployment: Manual](https://img.shields.io/badge/AWS%20deployment-manual%20opt--in%20only-lightgrey)](docs/AWS_RUNBOOK.md) [![Release](https://img.shields.io/github/v/release/Mishkaaass/terraform-aws-lab)](https://github.com/Mishkaaass/terraform-aws-lab/releases/latest) [![License: MIT](https://img.shields.io/github/license/Mishkaaass/terraform-aws-lab)](LICENSE)
 
+<sub><strong>Technology stack</strong></sub>
+
+[![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=flat&logo=terraform&logoColor=white)](environments/)
+[![AWS IaC lab](https://img.shields.io/badge/AWS%20IaC%20lab-FF9900?style=flat)](docs/AWS_RUNBOOK.md)
+[![Floci](https://img.shields.io/badge/Floci-14775F?style=flat)](environments/floci/)
+[![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)](engineering-lab/serve.py)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)](compose.yaml)
+[![KVM / libvirt](https://img.shields.io/badge/KVM%20%2F%20libvirt-607D8B?style=flat)](environments/libvirt/)
+[![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat&logo=githubactions&logoColor=white)](.github/workflows/)
+[![Trivy](https://img.shields.io/badge/Trivy-1904DA?style=flat)](scripts/scan-image.sh)
+[![Gitleaks](https://img.shields.io/badge/Gitleaks-D64B4B?style=flat)](.github/workflows/ci.yml)
+
+
 ![Infrastructure Studio — interactive Terraform AWS network topology and component inspector](docs/assets/infrastructure-studio-system-map.png)
 
 *Actual Infrastructure Studio interface — explore the VPC, public/private subnets, routes, security groups, and IAM. The visual topology is educational, not live AWS telemetry.*
