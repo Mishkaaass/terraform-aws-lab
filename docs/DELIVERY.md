@@ -22,6 +22,7 @@ For local testing, the original `make studio` and `make studio-docker` remain av
 
 The pipeline never invokes real AWS, never requests cloud identity tokens, and does not create cloud resources or publish Terraform state. The reviewed source bundle includes the separately guarded AWS example root, not deployed infrastructure. Follow [AWS_RUNBOOK.md](AWS_RUNBOOK.md) only in a dedicated sandbox with deliberate approval and cost controls.
 
-The emulator integration also scans the exact pinned Floci runtime before
-starting it. Both AWS provider roots initialize with read-only committed
+The emulator integration builds the digest-pinned Floci/UBI recipe with signed
+RPM updates, scans its exact resulting image ID before boot, and checks that
+the running emulator uses that same ID. Both AWS provider roots initialize with read-only committed
 lockfiles in CI. These are required gates, not a claim of zero vulnerabilities.
