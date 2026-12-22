@@ -14,9 +14,9 @@ RUN dnf -y --installroot /rootfs --releasever=9 \
       --setopt=install_weak_deps=False --nodocs \
       upgrade glibc glibc-common glibc-minimal-langpack \
     && for package in glibc glibc-common glibc-minimal-langpack; do \
-         rpm --root /rootfs -q "$package" \
-         && rpm --root /rootfs -q --whatprovides "$package >= 2.34-290.el9_9.3" \
-         || exit 1; \
+         version="$(rpm --root /rootfs -q --qf '%{EPOCHNUM} %{VERSION} %{RELEASE}\n' "$package")" || exit 1; \
+         printf '%s %s\n' "$package" "$version"; \
+         python3 -c 'import rpm, sys; evr = sys.argv[1].split(); sys.exit(0 if len(evr) == 3 and rpm.labelCompare(tuple(evr), ("0", "2.34", "290.el9_9.3")) >= 0 else 1)' "$version" || exit 1; \
        done \
     && dnf -y --installroot /rootfs clean all \
     && chown 1001:0 /rootfs/app /rootfs/app/data \
