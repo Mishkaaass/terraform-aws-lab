@@ -178,14 +178,22 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          image="$(docker compose config --images | grep '^floci/floci:')"
-          [[ "$image" =~ @sha256:[0-9a-f]{64}$ ]]
-          sh scripts/scan-image.sh "$image"
+          # Build the reviewed recipe; scan the exact resulting image ID, not its upstream base or tag.
+          docker compose build --pull --no-cache floci
+          image="$(docker compose config --images floci)"
+          test "$image" = "terraform-aws-lab-floci:2.7.0-patched"
+          exact="$(docker image inspect "$image" --format '{{.Id}}')"
+          [[ "$exact" =~ ^sha256:[0-9a-f]{64}$ ]]
+          sh scripts/scan-image.sh "$exact"
+          docker run --rm --network none --entrypoint /bin/sh "$exact" -ec 'test "$(id -u)" = 1001; test -x /app/application; test -w /app/data'
+          printf 'FLOCI_IMAGE_ID=%s\n' "$exact" >> "$GITHUB_ENV"
       - name: Boot free local AWS API emulator
         shell: bash
         run: |
           set -Eeuo pipefail
-          docker compose up -d floci
+          [[ "$FLOCI_IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ ]]
+          docker compose up --no-build --pull never -d floci
+          test "$(docker inspect "$(docker compose ps -q floci)" --format '{{.Image}}')" = "$FLOCI_IMAGE_ID"
           bash scripts/wait-floci.sh
       - name: Terraform plan and apply (Floci only; no cloud credentials)
         shell: bash

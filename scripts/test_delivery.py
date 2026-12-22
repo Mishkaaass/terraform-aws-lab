@@ -40,7 +40,11 @@ class DeliveryContract(unittest.TestCase):
         flow = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertLess(flow.index("Scan exact pinned Floci runtime"),
                         flow.index("Boot free local AWS API emulator"))
-        self.assertIn("sh scripts/scan-image.sh", flow)
+        self.assertIn('sh scripts/scan-image.sh "$exact"', flow)
+        self.assertIn("docker compose build --pull --no-cache floci", flow)
+        self.assertIn("docker compose up --no-build --pull never -d floci", flow)
+        self.assertIn("FLOCI_IMAGE_ID", flow)
+        self.assertIn("docker inspect", flow)
         template = (ROOT / "environments/libvirt/cloud-init.yaml.tftpl").read_text()
         variables = (ROOT / "environments/libvirt/variables.tf").read_text()
         self.assertIn("$"+"{jsonencode(ssh_public_key)}", template)
@@ -48,6 +52,30 @@ class DeliveryContract(unittest.TestCase):
         self.assertIn('startswith(var.base_image_path, "~/")', variables)
         self.assertIn('!strcontains(trimspace(var.ssh_public_key), "\\n")', variables)
         self.assertIn('!strcontains(trimspace(var.ssh_public_key), "\\r")', variables)
+
+    def test_floci_patch_is_pinned_signed_and_isolated(self):
+        recipe = (ROOT / "docker/floci.Dockerfile").read_text()
+        compose = (ROOT / "compose.yaml").read_text()
+        ignore = (ROOT / "docker/floci.Dockerfile.dockerignore").read_text()
+        self.assertIn("FROM floci/floci:2.7.0@sha256:a1e100040c3930a17ac3cf475a26688bd9c11b87ddfed37a3064259312338687", recipe)
+        self.assertIn("FROM redhat/ubi9:9.9@sha256:3fe9cb1e41ae96bc810fd250c173acc5ec8e4fca154f9888c8d5f33b37d80bb4", recipe)
+        self.assertIn("--setopt=ubi-9-baseos-rpms.gpgcheck=1", recipe)
+        self.assertIn("--setopt=ubi-9-baseos-rpms.sslverify=1", recipe)
+        self.assertIn("upgrade glibc glibc-common glibc-minimal-langpack", recipe)
+        self.assertIn('rpm.labelCompare(tuple(evr), ("0", "2.34", "290.el9_9.3")) >= 0', recipe)
+        self.assertIn("rpm --root /rootfs -q --qf", recipe)
+        self.assertIn("len(evr) == 3", recipe)
+        self.assertIn("FROM scratch", recipe)
+        self.assertIn("COPY --from=patch /rootfs/ /", recipe)
+        self.assertIn("USER 1001:0", recipe)
+        self.assertIn("image: terraform-aws-lab-floci:2.7.0-patched", compose)
+        self.assertIn("pull_policy: build", compose)
+        self.assertIn("127.0.0.1:4566:4566", compose)
+        self.assertNotIn("/var/run/docker.sock:", compose)
+        self.assertEqual([line for line in ignore.splitlines()
+                          if line and not line.startswith("#")], ["*"])
+        for forbidden in ("--nogpgcheck", "sslverify=0", "COPY . ", ":latest"):
+            self.assertNotIn(forbidden, recipe)
 
     def test_smoke_does_not_connect_to_external_network_or_host(self):
         smoke = (ROOT / "scripts/smoke-studio-image.sh").read_text()
